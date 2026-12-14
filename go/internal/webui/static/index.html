@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="HYPERION-FORGE — Frontier Developer-QA Fuzzing Engine & Universal 3-Frontend SSA Decompiler Studio by LIMITLESS (Barbu Mario-Mihael).">
+  <title>HYPERION-FORGE // FRONTIER QA FUZZER &amp; UNIVERSAL DECOMPILER STUDIO — LIMITLESS</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to Hyperion-Forge studio</a>
+
+  <header class="command-bar" aria-label="Hyperion-Forge Command Header">
+    <div class="brand-cluster">
+      <div class="brand-emblem" aria-hidden="true">
+        <svg viewBox="0 0 44 44" width="38" height="38" focusable="false">
+          <polygon points="22,3 39,13 39,31 22,41 5,31 5,13" class="emblem-hex"></polygon>
+          <polygon points="22,9 33,15.5 33,28.5 22,35 11,28.5 11,15.5" class="emblem-inner"></polygon>
+          <line x1="22" y1="9" x2="22" y2="22" class="emblem-edge-sapphire"></line>
+          <line x1="22" y1="22" x2="11" y2="28.5" class="emblem-edge-amber"></line>
+          <line x1="22" y1="22" x2="33" y2="28.5" class="emblem-edge-emerald"></line>
+          <circle cx="22" cy="9" r="2.5" class="emblem-node-sapphire"></circle>
+          <circle cx="22" cy="22" r="3" class="emblem-node-amber"></circle>
+          <circle cx="11" cy="28.5" r="2.5" class="emblem-node-crimson"></circle>
+          <circle cx="33" cy="28.5" r="2.5" class="emblem-node-emerald"></circle>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <h1 class="brand-title">HYPERION-FORGE <span class="brand-slash">//</span> FRONTIER QA FUZZER &amp; UNIVERSAL DECOMPILER STUDIO</h1>
+        <div class="brand-meta">
+          <span class="author-badge">LIMITLESS (BARBU MARIO-MIHAEL)</span>
+          <span class="scope-tag">QA FUZZING &amp; UNIVERSAL SSA IR</span>
+          <span class="scope-tag scope-tag-airgap">AIR-GAPPED &bull; STRICT CSP</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-cluster" aria-label="Engine and Cryptographic Vault Status">
+      <div id="health-pill" class="status-pill status-pending" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="health-text">LINKING RUST + GO...</span>
+      </div>
+      <button id="vault-pill" type="button" class="status-pill status-vault" title="Re-verify BLAKE3 Merkle Tree and Ed25519 Signed Tree Head">
+        <span class="vault-glyph" aria-hidden="true">&#9670;</span>
+        <span id="vault-pill-text">VAULT &bull; CHECKING</span>
+      </button>
+    </div>
+
+    <nav class="command-controls" aria-label="Showcase, Fuzzer, Decompiler, and Report Controls">
+      <div class="param-group" role="group" aria-label="Campaign Parameters">
+        <label class="param-field" for="input-seed">
+          <span class="param-label">SEED</span>
+          <input id="input-seed" class="param-input" type="number" min="1" max="9999999" step="1" value="2026" inputmode="numeric">
+        </label>
+        <label class="param-field" for="input-budget">
+          <span class="param-label">BUDGET</span>
+          <input id="input-budget" class="param-input param-input-wide" type="number" min="200" max="50000" step="200" value="4000" inputmode="numeric">
+        </label>
+      </div>
+
+      <div class="action-group">
+        <button id="btn-showcase" type="button" class="cmd-btn cmd-amber">
+          <span class="cmd-glyph" aria-hidden="true">&#9654;</span>
+          <span>RUN FULL SHOWCASE</span>
+        </button>
+        <button id="btn-compare" type="button" class="cmd-btn cmd-crimson">
+          <span class="cmd-glyph" aria-hidden="true">&#9889;</span>
+          <span>COMPARE FUZZERS</span>
+        </button>
+        <button id="btn-decompile-all" type="button" class="cmd-btn cmd-sapphire">
+          <span class="cmd-glyph" aria-hidden="true">&#10070;</span>
+          <span>DECOMPILE ALL 5</span>
+        </button>
+        <button id="btn-verify-vault" type="button" class="cmd-btn cmd-emerald">
+          <span class="cmd-glyph" aria-hidden="true">&#10003;</span>
+          <span>VERIFY VAULT</span>
+        </button>
+        <a id="btn-export-report" class="cmd-btn cmd-report" href="/api/v1/control/report?format=html" target="_blank" rel="noopener noreferrer">
+          <span class="cmd-glyph" aria-hidden="true">&#9776;</span>
+          <span>EXPORT HTML REPORT</span>
+        </a>
+        <button id="btn-reset" type="button" class="cmd-btn cmd-ghost" title="Reset cached showcase telemetry while preserving cryptographic vault">
+          <span class="cmd-glyph" aria-hidden="true">&#8634;</span>
+          <span>RESET</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <div id="studio-toast" class="studio-toast" role="status" aria-live="polite" hidden></div>
+
+  <main id="main-content" class="studio-main">
+    <section class="kpi-strip" aria-label="Executive Hyperion-Forge KPIs">
+      <article class="kpi-card kpi-amber">
+        <div class="kpi-label">FRONTIER COVERAGE GAIN</div>
+        <div class="kpi-value-row">
+          <span id="kpi-cov-gain" class="kpi-value">--</span>
+        </div>
+        <div id="kpi-cov-gain-sub" class="kpi-sub">Baseline vs Frontier total edges</div>
+      </article>
+
+      <article class="kpi-card kpi-crimson">
+        <div class="kpi-label">INVARIANTS FOUND</div>
+        <div class="kpi-value-row">
+          <span id="kpi-invariants" class="kpi-value kpi-value-pair">--</span>
+        </div>
+        <div id="kpi-invariants-sub" class="kpi-sub">Frontier vs Baseline (ddmin)</div>
+      </article>
+
+      <article class="kpi-card kpi-gold">
+        <div class="kpi-label">PEAK EXECS / SEC</div>
+        <div class="kpi-value-row">
+          <span id="kpi-peak-execs" class="kpi-value">--</span>
+        </div>
+        <div id="kpi-peak-execs-sub" class="kpi-sub">In-process Rust harness speed</div>
+      </article>
+
+      <article class="kpi-card kpi-sapphire">
+        <div class="kpi-label">DECOMPILED SAMPLES</div>
+        <div class="kpi-value-row">
+          <span id="kpi-samples" class="kpi-value">0 / 5</span>
+        </div>
+        <div id="kpi-samples-sub" class="kpi-sub">WASM &bull; StackBC &bull; RegBC</div>
+      </article>
+
+      <article class="kpi-card kpi-emerald">
+        <div class="kpi-label">AVG INST REDUCTION</div>
+        <div class="kpi-value-row">
+          <span id="kpi-inst-drop" class="kpi-value">--</span>
+        </div>
+        <progress id="kpi-inst-bar" class="studio-progress progress-emerald" value="0" max="100" aria-label="Average SSA instruction reduction percentage"></progress>
+        <div id="kpi-inst-drop-sub" class="kpi-sub">MBA + SCCP + GVN + DCE pass</div>
+      </article>
+
+      <article class="kpi-card kpi-violet">
+        <div class="kpi-label">TOTAL MBA COLLAPSED</div>
+        <div class="kpi-value-row">
+          <span id="kpi-mba-total" class="kpi-value">0</span>
+        </div>
+        <div id="kpi-mba-sub" class="kpi-sub">Opaque predicates eliminated: 0</div>
+      </article>
+
+      <article class="kpi-card kpi-emerald">
+        <div class="kpi-label">GOTO COUNT</div>
+        <div class="kpi-value-row">
+          <span id="kpi-goto-count" class="kpi-value">0</span>
+        </div>
+        <div id="kpi-goto-sub" class="kpi-sub">Dream++/Phoenix structured AST</div>
+      </article>
+
+      <article class="kpi-card kpi-seal">
+        <div class="kpi-label">VAULT PROOF STATUS</div>
+        <div class="kpi-value-row">
+          <code id="kpi-vault-status" class="kpi-hash">CHECKING</code>
+        </div>
+        <div id="kpi-vault-sub" class="kpi-sub">BLAKE3 Merkle + Ed25519 STH</div>
+      </article>
+    </section>
+
+    <div class="studio-grid">
+      <section class="panel workbench-panel" aria-label="Hyperion-Forge Interactive Analytical Workbench">
+        <header class="panel-header workbench-header">
+          <div class="studio-tabs" role="tablist" aria-label="Primary Workbench Tabs">
+            <button id="tab-fuzzer" type="button" class="studio-tab is-active" role="tab" aria-selected="true" aria-controls="panel-fuzzer" tabindex="0">
+              <span class="tab-glyph" aria-hidden="true">&#9889;</span>
+              <span>FRONTIER QA FUZZER</span>
+            </button>
+            <button id="tab-decompiler" type="button" class="studio-tab" role="tab" aria-selected="false" aria-controls="panel-decompiler" tabindex="-1">
+              <span class="tab-glyph" aria-hidden="true">&#10070;</span>
+              <span>UNIVERSAL DECOMPILER STUDIO</span>
+            </button>
+            <button id="tab-cfg" type="button" class="studio-tab" role="tab" aria-selected="false" aria-controls="panel-cfg" tabindex="-1">
+              <span class="tab-glyph" aria-hidden="true">&#9672;</span>
+              <span>INTERACTIVE CFG &amp; DOMTREE</span>
+            </button>
+          </div>
+          <div class="panel-badges">
+            <span id="badge-seed" class="mini-badge badge-amber">SEED 2026</span>
+            <span id="badge-budget" class="mini-badge badge-sapphire">BUDGET 4000</span>
+            <span id="badge-state" class="mini-badge badge-emerald">READY</span>
+          </div>
+        </header>
+
+        <!-- TAB 1: FRONTIER QA FUZZER -->
+        <div id="panel-fuzzer" class="tab-panel" role="tabpanel" aria-labelledby="tab-fuzzer">
+          <div class="subbar fuzzer-subbar">
+            <div id="fuzz-target-selector" class="pill-group" role="group" aria-label="QA Fuzzing Target Selector"></div>
+            <div class="subbar-actions">
+              <button id="btn-run-selected-target" type="button" class="mini-btn mini-btn-amber">RUN SELECTED TARGET</button>
+            </div>
+          </div>
+
+          <div class="svg-stage fuzzer-stage">
+            <svg id="fuzzer-svg" class="studio-svg" viewBox="0 0 1000 440" role="img" aria-label="Baseline vs Frontier Edge Coverage Growth Curves and 12-Operator UCB1 Bandit Reward Chart">
+              <defs>
+                <linearGradient id="fuzz-bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#090F1E"></stop>
+                  <stop offset="55%" stop-color="#060A15"></stop>
+                  <stop offset="100%" stop-color="#0A1022"></stop>
+                </linearGradient>
+                <linearGradient id="frontier-area-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.34"></stop>
+                  <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.02"></stop>
+                </linearGradient>
+                <linearGradient id="bandit-bar-amber" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#D97706"></stop>
+                  <stop offset="100%" stop-color="#F59E0B"></stop>
+                </linearGradient>
+                <linearGradient id="bandit-bar-emerald" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#059669"></stop>
+                  <stop offset="100%" stop-color="#10B981"></stop>
+                </linearGradient>
+                <linearGradient id="bandit-bar-sapphire" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#0284C7"></stop>
+                  <stop offset="100%" stop-color="#38BDF8"></stop>
+                </linearGradient>
+                <filter id="glow-amber" x="-25%" y="-25%" width="150%" height="150%">
+                  <feGaussianBlur stdDeviation="2.6" result="blur"></feGaussianBlur>
+                  <feMerge>
+                    <feMergeNode in="blur"></feMergeNode>
+                    <feMergeNode in="SourceGraphic"></feMergeNode>
+                  </feMerge>
+                </filter>
+              </defs>
+              <rect x="0" y="0" width="1000" height="440" fill="url(#fuzz-bg-grad)"></rect>
+              <g id="fuzz-grid-layer" aria-hidden="true"></g>
+              <g id="fuzz-curves-layer"></g>
+              <g id="fuzz-bandit-layer"></g>
+              <g id="fuzz-overlay-layer"></g>
+            </svg>
+          </div>
+
+          <div class="stage-legend" aria-label="Fuzzer Chart Legend">
+            <span class="legend-item"><span class="legend-swatch swatch-amber"></span>FrontierHybrid Coverage Curve</span>
+            <span class="legend-item"><span class="legend-swatch swatch-crimson"></span>BaselineRandom Coverage Curve</span>
+            <span class="legend-item"><span class="legend-swatch swatch-emerald"></span>Finding-Yielding Bandit Arm</span>
+            <span class="legend-item"><span class="legend-swatch swatch-sapphire"></span>Edge-Discovering Bandit Arm</span>
+          </div>
+
+          <div class="metric-ribbon" aria-label="Selected Target Fuzzing Counters">
+            <article class="ribbon-card ribbon-amber">
+              <div class="ribbon-label">FRONTIER VS BASELINE EDGES</div>
+              <div id="fuzz-edges-pair" class="ribbon-value">--</div>
+              <div id="fuzz-edges-sub" class="ribbon-sub">Coverage gain on fixed budget</div>
+            </article>
+            <article class="ribbon-card ribbon-sapphire">
+              <div class="ribbon-label">REDQUEEN I2S HITS</div>
+              <div id="fuzz-i2s-hits" class="ribbon-value">0</div>
+              <div class="ribbon-sub">Input-to-State comparison solves</div>
+            </article>
+            <article class="ribbon-card ribbon-crimson">
+              <div class="ribbon-label">CONCOLIC BIT-VECTOR SOLVES</div>
+              <div id="fuzz-concolic-solves" class="ribbon-value">0</div>
+              <div class="ribbon-sub">Algebraic + interval branch flips</div>
+            </article>
+            <article class="ribbon-card ribbon-emerald">
+              <div class="ribbon-label">THROUGHPUT &amp; CORPUS</div>
+              <div id="fuzz-throughput-corpus" class="ribbon-value">--</div>
+              <div id="fuzz-throughput-sub" class="ribbon-sub">Execs/sec &bull; minimized seeds</div>
+            </article>
+          </div>
+
+          <div class="section-split">
+            <div class="table-block">
+              <div class="block-header">
+                <h2 class="block-title">COMPARATIVE QA HARNESS MATRIX (BASELINE VS FRONTIER)</h2>
+                <span id="fuzz-win-badge" class="mini-badge badge-emerald">PENDING</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Target Harness</th>
+                      <th scope="col">Baseline Edges</th>
+                      <th scope="col">Frontier Edges</th>
+                      <th scope="col">Edge Gain</th>
+                      <th scope="col">Findings</th>
+                      <th scope="col">I2S / Concolic</th>
+                      <th scope="col">Frontier Execs/s</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fuzz-comparison-tbody">
+                    <tr>
+                      <td colspan="7" class="empty-cell">Run Full Showcase or Compare Fuzzers to populate comparative QA metrics.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="table-block">
+              <div class="block-header">
+                <h2 class="block-title">ZELLER DDMIN 1-MINIMAL REPRODUCERS</h2>
+                <span id="reproducers-count-badge" class="mini-badge badge-crimson">0 REPRODUCERS</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Target</th>
+                      <th scope="col">Invariant Violation</th>
+                      <th scope="col">Exec #</th>
+                      <th scope="col">ddmin Shrink</th>
+                      <th scope="col">Minimized Preview (UTF-8 / Hex)</th>
+                      <th scope="col">BLAKE3</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reproducers-tbody">
+                    <tr>
+                      <td colspan="6" class="empty-cell">No minimized invariant reproducers recorded yet.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: UNIVERSAL DECOMPILER STUDIO -->
+        <div id="panel-decompiler" class="tab-panel" role="tabpanel" aria-labelledby="tab-decompiler" hidden>
+          <div class="subbar decompiler-subbar">
+            <div id="sample-selector" class="sample-cards" role="group" aria-label="Universal Decompiler Showcase Samples"></div>
+          </div>
+
+          <div class="decompiler-metrics" aria-label="Active Sample Decompilation Metrics">
+            <article class="dec-metric-card">
+              <div class="dec-metric-label">FRONTEND / FN</div>
+              <div id="dec-frontend-fn" class="dec-metric-value">--</div>
+            </article>
+            <article class="dec-metric-card dec-card-emerald">
+              <div class="dec-metric-label">INSTRUCTIONS</div>
+              <div id="dec-insts" class="dec-metric-value">--</div>
+            </article>
+            <article class="dec-metric-card dec-card-sapphire">
+              <div class="dec-metric-label">BASIC BLOCKS</div>
+              <div id="dec-blocks" class="dec-metric-value">--</div>
+            </article>
+            <article class="dec-metric-card dec-card-amber">
+              <div class="dec-metric-label">MBA COLLAPSED</div>
+              <div id="dec-mba" class="dec-metric-value">0</div>
+            </article>
+            <article class="dec-metric-card dec-card-crimson">
+              <div class="dec-metric-label">OPAQUE PRUNED</div>
+              <div id="dec-opaque" class="dec-metric-value">0</div>
+            </article>
+            <article class="dec-metric-card dec-card-emerald">
+              <div class="dec-metric-label">GOTO / EQUIV</div>
+              <div id="dec-goto-equiv" class="dec-metric-value">0 &bull; --</div>
+            </article>
+          </div>
+
+          <div class="code-workbench">
+            <div class="code-toolbar">
+              <div class="sub-tabs" role="tablist" aria-label="Decompiler Output Artifacts">
+                <button id="subtab-disasm" type="button" class="sub-tab" role="tab" aria-selected="false" aria-controls="code-viewer-pane" tabindex="-1" data-artifact="raw_disassembly">RAW DISASM</button>
+                <button id="subtab-ssa-before" type="button" class="sub-tab" role="tab" aria-selected="false" aria-controls="code-viewer-pane" tabindex="-1" data-artifact="ssa_ir_before">SSA IR (PHI)</button>
+                <button id="subtab-ssa-after" type="button" class="sub-tab" role="tab" aria-selected="false" aria-controls="code-viewer-pane" tabindex="-1" data-artifact="ssa_ir_after">OPTIMIZED &amp; DEOBF IR</button>
+                <button id="subtab-rust" type="button" class="sub-tab is-active" role="tab" aria-selected="true" aria-controls="code-viewer-pane" tabindex="0" data-artifact="pseudo_rust">PSEUDO-RUST (0 GOTO)</button>
+                <button id="subtab-c" type="button" class="sub-tab" role="tab" aria-selected="false" aria-controls="code-viewer-pane" tabindex="-1" data-artifact="pseudo_c">PSEUDO-C (0 GOTO)</button>
+              </div>
+              <div class="code-toolbar-actions">
+                <span id="dec-ssa-verify-badge" class="mini-badge badge-emerald">SSA VERIFIED</span>
+                <button id="btn-copy-code" type="button" class="mini-btn mini-btn-sapphire">COPY CODE</button>
+                <button id="btn-jump-cfg" type="button" class="mini-btn mini-btn-amber">INSPECT CFG &rarr;</button>
+              </div>
+            </div>
+
+            <div id="code-viewer-pane" class="code-pane" role="tabpanel" aria-labelledby="subtab-rust">
+              <div class="code-meta-bar">
+                <span id="dec-sample-desc" class="code-desc">Select any of the 5 bytecode samples (WASM 1.0, StackBC, RegBC) or run Decompile All 5.</span>
+                <code id="dec-bytecode-hash" class="code-hash">BLAKE3: --------</code>
+              </div>
+              <pre id="dec-code-output" class="code-output" tabindex="0">// Run "DECOMPILE ALL 5" or "RUN FULL SHOWCASE" to inspect lifted SSA IR and goto-free Pseudo-Rust / Pseudo-C.</pre>
+            </div>
+          </div>
+
+          <div class="decompiler-details-grid">
+            <div class="table-block">
+              <div class="block-header">
+                <h2 class="block-title">CONSTRAINT-INFERRED SSA TYPES</h2>
+                <span id="dec-types-count" class="mini-badge badge-sapphire">0 VARS</span>
+              </div>
+              <div id="dec-types-list" class="type-chip-grid">
+                <span class="empty-hint">Inferred types appear after decompilation.</span>
+              </div>
+            </div>
+
+            <div class="table-block">
+              <div class="block-header">
+                <h2 class="block-title">CONCRETE SEMANTIC EQUIVALENCE PROOF (BEFORE == AFTER)</h2>
+                <span id="dec-equiv-badge" class="mini-badge badge-emerald">PENDING</span>
+              </div>
+              <div class="table-scroll equiv-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Input Vector</th>
+                      <th scope="col">Pre-Opt SSA</th>
+                      <th scope="col">Deobf SSA</th>
+                      <th scope="col">Proof</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dec-equiv-tbody">
+                    <tr>
+                      <td colspan="4" class="empty-cell">No equivalence test vectors evaluated yet.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <details class="custom-lab">
+            <summary class="custom-lab-summary">CUSTOM BYTECODE HEX DECOMPILER LAB (WASM / STACKBC / REGBC)</summary>
+            <div class="custom-lab-body">
+              <label class="custom-field" for="custom-frontend">
+                <span class="param-label">FRONTEND</span>
+                <select id="custom-frontend" class="custom-select">
+                  <option value="wasm">WebAssembly 1.0 (wasm)</option>
+                  <option value="stack_bc">Virtual Stack Bytecode (stack_bc)</option>
+                  <option value="reg_bc">Virtual Register Bytecode (reg_bc)</option>
+                </select>
+              </label>
+              <label class="custom-field custom-field-hex" for="custom-hex">
+                <span class="param-label">BYTECODE HEX</span>
+                <input id="custom-hex" class="custom-input" type="text" placeholder="Paste lowercase hex bytecode (e.g. 0061736d01000000...)" spellcheck="false" autocomplete="off">
+              </label>
+              <button id="btn-decompile-custom" type="button" class="mini-btn mini-btn-sapphire">DECOMPILE HEX</button>
+            </div>
+          </details>
+        </div>
+
+        <!-- TAB 3: INTERACTIVE CFG & DOMTREE -->
+        <div id="panel-cfg" class="tab-panel" role="tabpanel" aria-labelledby="tab-cfg" hidden>
+          <div class="subbar cfg-subbar">
+            <div class="cfg-controls-left">
+              <label class="inline-select-label" for="cfg-sample-select">
+                <span class="param-label">SAMPLE</span>
+                <select id="cfg-sample-select" class="custom-select"></select>
+              </label>
+              <div class="pill-group" role="group" aria-label="CFG Optimization Stage Toggle">
+                <button id="btn-cfg-before" type="button" class="filter-pill" aria-pressed="false">BEFORE OPT (OBFUSCATED)</button>
+                <button id="btn-cfg-after" type="button" class="filter-pill is-active" aria-pressed="true">AFTER OPT (DEOBFUSCATED)</button>
+              </div>
+              <button id="btn-cfg-dom-toggle" type="button" class="filter-pill is-active" aria-pressed="true">SHOW DOMTREE OVERLAY</button>
+            </div>
+            <div class="cfg-controls-right">
+              <span id="cfg-stats-badge" class="mini-badge badge-sapphire">0 BLOCKS &bull; 0 EDGES</span>
+            </div>
+          </div>
+
+          <div class="svg-stage cfg-stage">
+            <svg id="cfg-svg" class="studio-svg" viewBox="0 0 1000 440" role="img" aria-label="Interactive Control-Flow Graph Basic Blocks and Cooper-Harvey-Kennedy Dominator Tree">
+              <defs>
+                <linearGradient id="cfg-bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#080E1C"></stop>
+                  <stop offset="52%" stop-color="#050912"></stop>
+                  <stop offset="100%" stop-color="#0B1124"></stop>
+                </linearGradient>
+                <marker id="arrow-jump" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#38BDF8"></path>
+                </marker>
+                <marker id="arrow-then" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#10B981"></path>
+                </marker>
+                <marker id="arrow-else" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#F43F5E"></path>
+                </marker>
+                <marker id="arrow-case" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#F59E0B"></path>
+                </marker>
+                <marker id="arrow-back" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#A78BFA"></path>
+                </marker>
+                <marker id="arrow-dom" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#F59E0B"></path>
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="1000" height="440" fill="url(#cfg-bg-grad)"></rect>
+              <g id="cfg-grid-layer" aria-hidden="true"></g>
+              <g id="cfg-edges-layer"></g>
+              <g id="cfg-dom-overlay-layer"></g>
+              <g id="cfg-nodes-layer"></g>
+              <g id="cfg-domtree-layer"></g>
+            </svg>
+          </div>
+
+          <div class="stage-legend" aria-label="CFG and Dominator Tree Legend">
+            <span class="legend-item"><span class="legend-swatch swatch-emerald"></span>True / Then Branch</span>
+            <span class="legend-item"><span class="legend-swatch swatch-crimson"></span>False / Else Branch</span>
+            <span class="legend-item"><span class="legend-swatch swatch-sapphire"></span>Jump / Fallthrough</span>
+            <span class="legend-item"><span class="legend-swatch swatch-amber"></span>Switch Case / Dom Link</span>
+            <span class="legend-item"><span class="legend-swatch swatch-violet"></span>Natural Loop Back-Edge</span>
+          </div>
+
+          <section id="cfg-block-inspector" class="cfg-inspector" aria-label="Selected Basic Block Inspector">
+            <div class="block-header">
+              <h2 id="cfg-inspector-title" class="block-title">BASIC BLOCK INSPECTOR — CLICK ANY BLOCK NODE</h2>
+              <div id="cfg-inspector-badges" class="panel-badges"></div>
+            </div>
+            <pre id="cfg-inspector-code" class="inspector-code">Select a basic block in the CFG or Dominator Tree to inspect its full SSA instructions, terminator, immediate dominator (idom), and dominated children.</pre>
+          </section>
+        </div>
+      </section>
+
+      <aside class="studio-sidebar" aria-label="Cryptographic Audit Vault and Live Telemetry Stream">
+        <section id="vault-panel" class="panel rail-panel" aria-label="BLAKE3 and Ed25519 Cryptographic Audit Vault">
+          <header class="panel-header">
+            <h2 class="panel-title">BLAKE3 / ED25519 AUDIT VAULT</h2>
+            <span id="vault-verified-badge" class="mini-badge badge-emerald">CHECKING</span>
+          </header>
+
+          <div class="vault-body">
+            <div class="vault-proof-grid">
+              <div class="proof-cell">
+                <span class="proof-label">TREE LEAVES</span>
+                <span id="vault-tree-size" class="proof-value">0</span>
+              </div>
+              <div class="proof-cell">
+                <span class="proof-label">INCLUSION</span>
+                <span id="vault-inclusion" class="proof-value">--</span>
+              </div>
+              <div class="proof-cell">
+                <span class="proof-label">CONSISTENCY</span>
+                <span id="vault-consistency" class="proof-value">--</span>
+              </div>
+              <div class="proof-cell">
+                <span class="proof-label">TAMPER GUARD</span>
+                <span id="vault-tamper" class="proof-value">--</span>
+              </div>
+            </div>
+
+            <dl class="vault-digests">
+              <div class="digest-row">
+                <dt>ALGORITHM</dt>
+                <dd id="vault-algo">RFC6962-BLAKE3-Merkle + Ed25519-STH</dd>
+              </div>
+              <div class="digest-row">
+                <dt>MERKLE ROOT</dt>
+                <dd><code id="vault-root" class="digest-hex">--------</code></dd>
+              </div>
+              <div class="digest-row">
+                <dt>ED25519 PUBKEY</dt>
+                <dd><code id="vault-pubkey" class="digest-hex">--------</code></dd>
+              </div>
+              <div class="digest-row">
+                <dt>STH SIGNATURE</dt>
+                <dd><code id="vault-sig" class="digest-hex">--------</code></dd>
+              </div>
+            </dl>
+
+            <div class="vault-leaves-header">
+              <span class="proof-label">SEALED AUDIT LOG LEAVES</span>
+              <span id="vault-signed-at" class="vault-time">--</span>
+            </div>
+            <ul id="vault-leaves-list" class="vault-leaves-list">
+              <li class="empty-hint">Awaiting cryptographic vault verification...</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="sse-panel" class="panel rail-panel" aria-label="Live Server-Sent Events Telemetry Stream">
+          <header class="panel-header">
+            <h2 class="panel-title">LIVE SSE TELEMETRY</h2>
+            <span id="sse-status" class="mini-badge badge-sapphire">CONNECTING</span>
+          </header>
+
+          <div class="sse-controls">
+            <div class="pill-group" role="group" aria-label="SSE Event Stream Filter">
+              <button type="button" class="filter-pill is-active" data-sse-filter="ALL" aria-pressed="true">ALL</button>
+              <button type="button" class="filter-pill" data-sse-filter="FUZZ" aria-pressed="false">FUZZ</button>
+              <button type="button" class="filter-pill" data-sse-filter="DECOMPILE" aria-pressed="false">DECOMPILE</button>
+              <button type="button" class="filter-pill" data-sse-filter="VAULT" aria-pressed="false">VAULT</button>
+            </div>
+            <button id="btn-clear-sse" type="button" class="mini-btn mini-btn-ghost">CLEAR</button>
+          </div>
+
+          <ol id="sse-log" class="sse-log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Live telemetry events">
+            <li class="sse-empty">Connecting to /api/v1/stream...</li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="studio-footer">
+    <span>HYPERION-FORGE // Frontier QA Fuzzer &amp; Universal 3-Frontend SSA Decompiler Studio</span>
+    <span>Author: <strong>LIMITLESS (Barbu Mario-Mihael)</strong> &bull; Rust <code>#![forbid(unsafe_code)]</code> + Pure Go Zero-Dep Control Plane &bull; Strict CSP &bull; Zero External Assets</span>
+  </footer>
+</body>
+</html>

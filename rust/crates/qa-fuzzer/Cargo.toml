@@ -1,0 +1,38 @@
+[package]
+name = "qa-fuzzer"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+authors = ["LIMITLESS (Barbu Mario-Mihael)"]
+license-file = "../../../LICENSE"
+publish = false
+description = "Frontier in-process developer-QA and differential fuzzing engine combining AFL++ logarithmic edge coverage, RedQueen I2S comparison feedback, grammar AST and TLV/CRC structure-aware mutation, UCB1/MOPT bandit scheduling, hybrid concolic 32-bit bit-vector solving, and Zeller ddmin minimization"
+keywords = [
+    "fuzzing",
+    "differential-testing",
+    "concolic",
+    "delta-debugging",
+    "qa",
+]
+categories = ["development-tools::testing"]
+
+[dependencies]
+blake3 = "1.8.2"
+crc32fast = "1.5.2"
+hex = "0.4.3"
+rand_chacha = "0.3.1"
+rand_core = "0.6.4"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+thiserror = "2.0.20"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"

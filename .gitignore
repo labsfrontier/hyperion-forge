@@ -1,0 +1,22 @@
+# Rust build artifacts
+target/
+
+# Go binaries and test outputs
+go/bin/
+*.out
+*.test
+
+# Generated export & report artifacts
+hyperion-report-*.html
+hyperion-report-*.md
+hyperion-showcase-*.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Preserve branding & portfolio media assets
+!assets/
+!*.jpg
